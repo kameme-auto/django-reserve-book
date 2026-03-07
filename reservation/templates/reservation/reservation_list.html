@@ -5,7 +5,24 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>予約一覧</h2>
-    <a href="{% url 'reservation:create' %}" class="btn btn-primary">新規予約</a>
+    <div class="d-flex gap-2">
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                {% if current_status == 'confirmed' %}予約確定のみ
+                {% elif current_status == 'cancelled' %}キャンセルのみ
+                {% elif current_status == 'visited' %}来店済みのみ
+                {% else %}全件表示
+                {% endif %}
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item {% if not current_status %}active{% endif %}" href="?">全件表示</a></li>
+                <li><a class="dropdown-item {% if current_status == 'confirmed' %}active{% endif %}" href="?status=confirmed">予約確定のみ</a></li>
+                <li><a class="dropdown-item {% if current_status == 'cancelled' %}active{% endif %}" href="?status=cancelled">キャンセルのみ</a></li>
+                <li><a class="dropdown-item {% if current_status == 'visited' %}active{% endif %}" href="?status=visited">来店済みのみ</a></li>
+            </ul>
+        </div>
+        <a href="{% url 'reservation:create' %}" class="btn btn-primary">新規予約</a>
+    </div>
 </div>
 
 {% if reservations %}
@@ -36,8 +53,26 @@
                     <span class="badge bg-success">来店済み</span>
                 {% endif %}
             </td>
-            <td>
+            <td class="d-flex gap-1 flex-wrap">
                 <a href="{% url 'reservation:detail' reservation.pk %}" class="btn btn-sm btn-outline-secondary">詳細</a>
+                {% if reservation.status == 'confirmed' %}
+                    <form method="post" action="{% url 'reservation:status' reservation.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="visited">
+                        <button type="submit" class="btn btn-sm btn-success">来店済み</button>
+                    </form>
+                    <form method="post" action="{% url 'reservation:status' reservation.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="cancelled">
+                        <button type="submit" class="btn btn-sm btn-danger">キャンセル</button>
+                    </form>
+                {% elif reservation.status == 'cancelled' %}
+                    <form method="post" action="{% url 'reservation:status' reservation.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="confirmed">
+                        <button type="submit" class="btn btn-sm btn-primary">予約確定に戻す</button>
+                    </form>
+                {% endif %}
             </td>
         </tr>
         {% endfor %}

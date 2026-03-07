@@ -1,7 +1,9 @@
 from django.contrib import messages
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
 from .forms import ReservationForm
@@ -12,6 +14,18 @@ class ReservationListView(ListView):
     model = Reservation
     template_name = 'reservation/reservation_list.html'
     context_object_name = 'reservations'
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        status = self.request.GET.get('status')
+        if status in (Reservation.STATUS_CONFIRMED, Reservation.STATUS_CANCELLED, Reservation.STATUS_VISITED):
+            qs = qs.filter(status=status)
+        return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['current_status'] = self.request.GET.get('status', '')
+        return ctx
 
 
 class ReservationCreateView(CreateView):
@@ -58,6 +72,23 @@ class ReservationDeleteView(DeleteView):
     def form_valid(self, form):
         messages.success(self.request, '予約を削除しました')
         return super().form_valid(form)
+
+
+class ReservationStatusView(View):
+    STATUS_LABELS = {
+        Reservation.STATUS_CONFIRMED: '予約確定',
+        Reservation.STATUS_CANCELLED: 'キャンセル',
+        Reservation.STATUS_VISITED: '来店済み',
+    }
+
+    def post(self, request, pk):
+        reservation = get_object_or_404(Reservation, pk=pk)
+        new_status = request.POST.get('status')
+        if new_status in self.STATUS_LABELS:
+            reservation.status = new_status
+            reservation.save()
+            messages.success(request, f'ステータスを「{self.STATUS_LABELS[new_status]}」に変更しました')
+        return redirect('reservation:list')
 
 
 class CalendarView(TemplateView):
