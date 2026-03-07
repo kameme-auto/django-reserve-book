@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install Django==5.2.12)",
+      "Bash(django-admin startproject config .)",
+      "Bash(python manage.py runserver 0.0.0.0:8000)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/)",
+      "Bash(python manage.py startapp reservation)",
+      "Bash(python manage.py check)",
+      "Bash(python manage.py makemigrations reservation)",
+      "Bash(python manage.py migrate)",
+      "Bash(python manage.py makemigrations)",
+      "Bash(python manage.py createsuperuser --username admin --email admin@example.com --noinput)",
+      "Bash(DJANGO_SUPERUSER_PASSWORD=admin123 python manage.py createsuperuser --username admin --email admin@example.com --noinput)",
+      "Bash(python manage.py shell)"
+    ]
+  }
+}

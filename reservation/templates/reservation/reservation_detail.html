@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}予約詳細 - 予約管理システム{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>予約詳細</h2>
+            <a href="{% url 'reservation:list' %}" class="btn btn-outline-secondary">一覧に戻る</a>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tbody>
+                        <tr>
+                            <th class="w-25">お客様名</th>
+                            <td>{{ reservation.customer_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>電話番号</th>
+                            <td>{{ reservation.phone }}</td>
+                        </tr>
+                        <tr>
+                            <th>メールアドレス</th>
+                            <td>{{ reservation.email|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>予約日</th>
+                            <td>{{ reservation.date }}</td>
+                        </tr>
+                        <tr>
+                            <th>予約時間</th>
+                            <td>{{ reservation.time|time:"H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>人数</th>
+                            <td>{{ reservation.party_size }}名</td>
+                        </tr>
+                        <tr>
+                            <th>ステータス</th>
+                            <td>
+                                {% if reservation.status == 'confirmed' %}
+                                    <span class="badge bg-primary">予約確定</span>
+                                {% elif reservation.status == 'cancelled' %}
+                                    <span class="badge bg-danger">キャンセル</span>
+                                {% elif reservation.status == 'visited' %}
+                                    <span class="badge bg-success">来店済み</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>メモ</th>
+                            <td>{{ reservation.memo|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>登録日時</th>
+                            <td>{{ reservation.created_at }}</td>
+                        </tr>
+                        <tr>
+                            <th>更新日時</th>
+                            <td>{{ reservation.updated_at }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <a href="{% url 'reservation:update' reservation.pk %}" class="btn btn-warning">編集</a>
+                <a href="{% url 'reservation:delete' reservation.pk %}" class="btn btn-danger">削除</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
