@@ -10,5 +10,6 @@ urlpatterns = [
     path('<int:pk>/', views.ReservationDetailView.as_view(), name='detail'),
     path('<int:pk>/edit/', views.ReservationUpdateView.as_view(), name='update'),
     path('<int:pk>/delete/', views.ReservationDeleteView.as_view(), name='delete'),
-    path('calendar/', views.ReservationListView.as_view(), name='calendar'),
+    path('calendar/', views.CalendarView.as_view(), name='calendar'),
+    path('api/reservations/', views.ReservationApiView.as_view(), name='api_reservations'),
 ]
