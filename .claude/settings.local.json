@@ -12,7 +12,9 @@
       "Bash(python manage.py makemigrations)",
       "Bash(python manage.py createsuperuser --username admin --email admin@example.com --noinput)",
       "Bash(DJANGO_SUPERUSER_PASSWORD=admin123 python manage.py createsuperuser --username admin --email admin@example.com --noinput)",
-      "Bash(python manage.py shell)"
+      "Bash(python manage.py shell)",
+      "Bash(pip install dj-database-url==2.3.0 --quiet)",
+      "Bash(docker build -f Dockerfile.prod -t my-reserve:test .)"
     ]
   }
 }
