@@ -14,7 +14,21 @@
       "Bash(DJANGO_SUPERUSER_PASSWORD=admin123 python manage.py createsuperuser --username admin --email admin@example.com --noinput)",
       "Bash(python manage.py shell)",
       "Bash(pip install dj-database-url==2.3.0 --quiet)",
-      "Bash(docker build -f Dockerfile.prod -t my-reserve:test .)"
+      "Bash(docker build -f Dockerfile.prod -t my-reserve:test .)",
+      "Bash(az login --use-device-code)",
+      "Bash(az group create --name rg-my-reserve --location japaneast)",
+      "Bash(az postgres flexible-server create --resource-group rg-my-reserve --name my-reserve-db --location japaneast --admin-user adminuser --admin-password 'YourSecurePassword123!' --sku-name Standard_B1ms --tier Burstable --storage-size 32 --version 16 --yes)",
+      "Bash(az provider register --namespace Microsoft.DBforPostgreSQL)",
+      "Bash(az postgres flexible-server db create --resource-group rg-my-reserve --server-name my-reserve-db --database-name reservedb)",
+      "Bash(az postgres flexible-server firewall-rule create --resource-group rg-my-reserve --name my-reserve-db --rule-name AllowAzureServices --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0)",
+      "Bash(pip install psycopg2-binary --quiet)",
+      "Bash(python -c \":*)",
+      "Bash(az postgres flexible-server update --resource-group rg-my-reserve --name my-reserve-db --admin-password \"YourSecurePassword123#\")",
+      "Bash(az acr create --resource-group rg-my-reserve --name myreserveacr --sku Basic --admin-enabled true)",
+      "Bash(az provider register --namespace Microsoft.ContainerRegistry)",
+      "Bash(az acr login --name myreserveacr)",
+      "Bash(az acr build --registry myreserveacr --image my-reserve:latest --file Dockerfile.prod .)",
+      "Bash(pip install:*)"
     ]
   }
 }
